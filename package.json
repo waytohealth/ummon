@@ -4,7 +4,7 @@
   "description": "The API client for ummon",
   "main": "client.js",
   "scripts": {
-    "test": "tap test"
+    "test": "jest"
   },
   "bin": {
     "ummon": "bin/ummon"
@@ -26,6 +26,9 @@
     "underscore": "^1.8.3"
   },
   "devDependencies": {
-    "tap": "^11.1.1"
+    "jest": "^29.7.0"
+  },
+  "resolutions": {
+    "node-releases": "2.0.44"
   }
 }
