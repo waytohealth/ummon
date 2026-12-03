@@ -4,7 +4,8 @@
   "description": "The API client for ummon",
   "main": "client.js",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "coverage": "jest --coverage"
   },
   "bin": {
     "ummon": "bin/ummon"
@@ -31,5 +32,14 @@
   },
   "resolutions": {
     "node-releases": "2.0.44"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "coverageProvider": "v8",
+    "collectCoverageFrom": [
+      "client.js",
+      "cli-utils.js",
+      "bin/*"
+    ]
   }
 }
