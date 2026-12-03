@@ -21,11 +21,11 @@ exports.command = {
 };
 
 
-if (require.main === module) {
+exports.run = function(argv) {
   program
     .usage('<task_id | command>')
 
-  program = ummoncli.parse(program, process.argv);
+  program = ummoncli.parse(program, argv);
 
   // Load the API client
   var client = ummon(program);
@@ -39,4 +39,10 @@ if (require.main === module) {
     l("Task or command succesfully added to the queue".green);
     process.exit()
   });
+};
+
+// Only run when executed directly, not when helmsman loads the metadata
+/* c8 ignore next 3 */
+if (require.main === module) {
+  exports.run(process.argv);
 }

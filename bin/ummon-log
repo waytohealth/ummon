@@ -18,7 +18,7 @@ exports.command = {
 };
 
 
-if (require.main === module) {
+exports.run = function(argv) {
   program
     .usage('<collection | task id | run id> [options]')
     // .option('-f, --follow', 'Follow the logs. Think tail -f')
@@ -34,7 +34,7 @@ if (require.main === module) {
     l('   ummon log test --runs-only --from "2013-08-29" --to "2013-08-31"')
   })
 
-  program = ummoncli.parse(program, process.argv);
+  program = ummoncli.parse(program, argv);
 
   // Pass the full cli options. Clean things up in there
   var client = ummon(program);
@@ -70,4 +70,10 @@ if (require.main === module) {
 
     process.exit();
   });
+};
+
+// Only run when executed directly, not when helmsman loads the metadata
+/* c8 ignore next 3 */
+if (require.main === module) {
+  exports.run(process.argv);
 }
