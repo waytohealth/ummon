@@ -1,6 +1,15 @@
 #!/usr/bin/env node
 
 var util = require('util');
+
+// helmsman calls util.isError, which Node 23 removed. Put back an
+// equivalent so subcommand dispatch works on current Node versions.
+if (typeof util.isError !== 'function') {
+  util.isError = function(e) {
+    return Object.prototype.toString.call(e) === '[object Error]' || e instanceof Error;
+  };
+}
+
 var domain = require('domain');
 var colors = require('colors');
 var path = require('path');
