@@ -90,13 +90,30 @@ exports.ifError = ifError = function(err) {
     console.error('** ERROR **'.red);
     if (err.statusCode) { console.error(' ('+err.statusCode+')') }
     console.log('');
-    if (err.message) {
-      console.error(err.message.red);
-    } else {
-      console.error(err.red);
-    }
+    console.error(errorMessage(err).red);
     process.exit(1);
   }
+}
+
+
+/**
+ * Best human-readable description of an error
+ *
+ * Node 18+ reports a failed connection to a host with several addresses
+ * (like localhost: ::1 and 127.0.0.1) as an AggregateError with an empty
+ * message; the reasons are in err.errors.
+ *
+ * @param  {Error|String} err
+ * @return {String}
+ */
+function errorMessage(err) {
+  if (typeof err === 'string') { return err; }
+  if (err.message) { return err.message; }
+  if (err.errors && err.errors.length) {
+    return err.errors.map(function(e) { return e.message || String(e); }).join('; ');
+  }
+  if (err.code) { return err.code; }
+  return String(err);
 }
 
 
