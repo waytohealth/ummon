@@ -207,9 +207,7 @@ describe.each([
     expect(callback.mock.calls[0][0]).toBeInstanceOf(Error);
   });
 
-  // BUG: res.statusCode is read before checking err, so a connection error
-  // (no response) throws a TypeError instead of reaching the callback
-  test.failing('passes connection errors through', function () {
+  test('passes connection errors through', function () {
     var err = new Error('ECONNREFUSED');
     respond('put', err, undefined, undefined);
     var callback = jest.fn();

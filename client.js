@@ -321,7 +321,7 @@ module.exports = function(options){
     }
 
     api.put(url, function(err, req, res, result) {
-      if (res.statusCode === 304) {
+      if (res && res.statusCode === 304) {
         err = new Error('Collection already ' + action + 'd');
       }
       callback(err, result);
