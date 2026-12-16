@@ -17,6 +17,9 @@
   "license": "MIT",
   "repository": "git://github.com/punkave/ummon.git",
   "readmeFilename": "README.md",
+  "engines": {
+    "node": ">=14"
+  },
   "dependencies": {
     "colors": "^1.1.2 <= 1.4.0",
     "commander": "^2.14.1",

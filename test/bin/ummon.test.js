@@ -1,4 +1,4 @@
-var { afterEach, beforeEach, expect, jest, test } = require('@jest/globals');
+var { afterEach, beforeEach, describe, expect, jest, test } = require('@jest/globals');
 var util = require('util');
 
 
@@ -62,6 +62,36 @@ test('reports a refused connection without exiting', function () {
   errorHandler()({code: 'ECONNREFUSED'});
   expect(errorOutput()).toContain('ERROR: Cannot connect to specified ummon server at (http://localhost:8888) Connection Refused');
   expect(process.exit).not.toHaveBeenCalled();
+});
+
+
+describe('util.isError shim for helmsman', function () {
+  var original = util.isError;
+
+  afterEach(function () {
+    if (original) {
+      util.isError = original;
+    } else {
+      delete util.isError;
+    }
+  });
+
+  // Like Node 23+, where util.isError was removed
+  test('adds util.isError when it is missing', function () {
+    delete util.isError;
+    jest.isolateModules(function () { require('../../bin/ummon'); });
+    expect(util.isError(new Error('x'))).toBe(true);
+    expect(util.isError(new TypeError('x'))).toBe(true);
+    expect(util.isError({message: 'x'})).toBe(false);
+    expect(util.isError('x')).toBe(false);
+  });
+
+  test('keeps an existing util.isError', function () {
+    var existing = jest.fn();
+    util.isError = existing;
+    jest.isolateModules(function () { require('../../bin/ummon'); });
+    expect(util.isError).toBe(existing);
+  });
 });
 
 

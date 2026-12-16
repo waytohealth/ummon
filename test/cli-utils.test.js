@@ -127,6 +127,44 @@ describe('ifError', function () {
     expect(error.mock.calls.join('\n')).toContain('boom');
     expect(process.exit).toHaveBeenCalledWith(1);
   });
+
+  // Shaped like Node 18+'s AggregateError for a refused connection to
+  // localhost. Built by hand because Node 14 has no AggregateError.
+  test('prints the inner errors when the message is empty', function () {
+    var err = new Error('');
+    err.code = 'ECONNREFUSED';
+    err.errors = [
+      new Error('connect ECONNREFUSED ::1:8888'),
+      new Error('connect ECONNREFUSED 127.0.0.1:8888')
+    ];
+    u.ifError(err);
+    var printed = error.mock.calls.join('\n');
+    expect(printed).toContain('connect ECONNREFUSED ::1:8888; connect ECONNREFUSED 127.0.0.1:8888');
+    expect(printed).not.toContain('undefined');
+    expect(process.exit).toHaveBeenCalledWith(1);
+  });
+
+  test('stringifies inner errors without a message', function () {
+    var err = new Error('');
+    err.errors = ['refused'];
+    u.ifError(err);
+    expect(error.mock.calls.join('\n')).toContain('refused');
+  });
+
+  test('falls back to the error code', function () {
+    var err = new Error('');
+    err.code = 'ECONNRESET';
+    err.errors = [];
+    u.ifError(err);
+    expect(error.mock.calls.join('\n')).toContain('ECONNRESET');
+  });
+
+  test('falls back to the error itself', function () {
+    u.ifError(new Error(''));
+    var printed = error.mock.calls.join('\n');
+    expect(printed).toContain('Error');
+    expect(printed).not.toContain('undefined');
+  });
 });
 
 
