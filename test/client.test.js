@@ -1,116 +1,143 @@
+var { beforeAll, afterAll, expect, test } = require('@jest/globals');
 var http = require('http');
-var test = require('tap').test;
 
 
 var testCollection = 'ummon-client-test';
 var ummon = require('../client')({url: 'http://localhost:8888'});
 var config;
 
-test('Setup', function(t){
-  t.plan(1);
-  // Clear out collection if it exists
-  http.request({
-    port: 8888,
-    method: 'DELETE',
-    path: '/collections/' + testCollection
-  }, function (res) {
-    t.ok(true, 'Setup complete');
-  }).on('error', function (e) {
-    // Bail on connection error -- probably no server running
-    throw e;
-  }).end();
+
+// Clear out the test collection on the server. Rejects on connection
+// error -- probably no server running
+function deleteTestCollection() {
+  return new Promise(function (resolve, reject) {
+    http.request({
+      port: 8888,
+      method: 'DELETE',
+      path: '/collections/' + testCollection
+    }, function (res) {
+      res.resume();
+      res.on('end', resolve);
+    }).on('error', reject).end();
+  });
+}
+
+
+beforeAll(function () {
+  return deleteTestCollection();
 });
 
 
-test('Create a task', function(t){
-  t.plan(2);
+afterAll(function () {
+  return deleteTestCollection();
+});
+
+
+test('Create a task', function (done) {
   var task = {
     name: 'hello',
     collection: testCollection,
     command: 'echo hello',
     trigger: {time: '* * * * *'}
   };
-  ummon.createTask(task, function(err, data){
-    t.ifError(err, 'No error from createTask');
-    t.equal(data.message, 'Task ' + testCollection + '.hello successfully created', 'createTask tells us a task was created');
+  ummon.createTask(task, function (err, data) {
+    try {
+      expect(err).toBeFalsy();
+      expect(data.message).toBe('Task ' + testCollection + '.hello successfully created');
+      done();
+    } catch (e) {
+      done(e);
+    }
   });
 });
 
 
-test('Get a task', function(t){
-  t.plan(2);
-  ummon.getTasks({task: testCollection + '.hello'}, function(err, data){
-    t.ifError(err, 'No error from getTasks');
-    t.equal(data.collections[0].tasks.hello.command, 'echo hello', 'getTasks returns the correct command');
+test('Get a task', function (done) {
+  ummon.getTasks({task: testCollection + '.hello'}, function (err, data) {
+    try {
+      expect(err).toBeFalsy();
+      expect(data.collections[0].tasks.hello.command).toBe('echo hello');
+      done();
+    } catch (e) {
+      done(e);
+    }
   });
 });
 
 
-test('Get collection config', function(t){
-  t.plan(2);
-  ummon.getCollectionConfig(testCollection, function(err, data){
-    t.ifError(err, 'No error from getCollectionConfig');
-    t.equal(data.tasks.hello.command, 'echo hello', 'getCollectionConfig returns the collection');
-    // Save config for the set config test
-    config = data;
+test('Get collection config', function (done) {
+  ummon.getCollectionConfig(testCollection, function (err, data) {
+    try {
+      expect(err).toBeFalsy();
+      expect(data.tasks.hello.command).toBe('echo hello');
+      // Save config for the set config test
+      config = data;
+      done();
+    } catch (e) {
+      done(e);
+    }
   });
 });
 
 
-test('Delete the collection', function(t){
-  t.plan(1);
-  ummon.deleteCollection(testCollection, function(err){
-    t.ifError(err, 'No error from deleteCollection');
+test('Delete the collection', function (done) {
+  ummon.deleteCollection(testCollection, function (err) {
+    try {
+      expect(err).toBeFalsy();
+      done();
+    } catch (e) {
+      done(e);
+    }
   });
 });
 
 
-test('Set collection config', function(t){
-  t.plan(2);
-  ummon.setCollectionConfig(testCollection, config, function(err, data){
-    t.ifError(err, 'No error from getCollectionConfig');
-    t.equal(data.collections[0].tasks.hello.command, 'echo hello', 'Set collection returns the collection');
+test('Set collection config', function (done) {
+  ummon.setCollectionConfig(testCollection, config, function (err, data) {
+    try {
+      expect(err).toBeFalsy();
+      expect(data.collections[0].tasks.hello.command).toBe('echo hello');
+      done();
+    } catch (e) {
+      done(e);
+    }
   });
 });
 
 
-test('Manually run a task', function(t){
-  t.plan(1);
-  ummon.run(testCollection+'.hello', function(err, data){
-    t.ifError(err, 'No error from running a task');
+test('Manually run a task', function (done) {
+  ummon.run(testCollection + '.hello', function (err) {
+    try {
+      expect(err).toBeFalsy();
+      done();
+    } catch (e) {
+      done(e);
+    }
   });
 });
 
 
-test('Manually run a one-off command', function(t){
-  t.plan(1);
-  ummon.run('echo hello', function(err, data){
-    t.ifError(err, 'No error from running a command');
+test('Manually run a one-off command', function (done) {
+  ummon.run('echo hello', function (err) {
+    try {
+      expect(err).toBeFalsy();
+      done();
+    } catch (e) {
+      done(e);
+    }
   });
 });
 
 
-test('Return logs', function(t){
-  t.plan(1);
+test('Return logs', function (done) {
   // Only grab the logs from a second ago
   var aSecondAgo = new Date(Date.now() - 1000);
-  ummon.showLog({from: aSecondAgo.toISOString()}, function(err, data){
-    t.ifError(err, 'No error from showLog');
+  ummon.showLog({from: aSecondAgo.toISOString()}, function (err) {
+    try {
+      expect(err).toBeFalsy();
+      done();
+    } catch (e) {
+      done(e);
+    }
   });
-});
-
-
-test('Teardown', function(t){
-  t.plan(1);
-  // Clean up by deleting the collection
-  http.request({
-    port: 8888,
-    method: 'DELETE',
-    path: '/collections/' + testCollection
-  }, function (res) {
-    setImmediate(function() {
-      process.exit();
-    });
-    t.ok(true, 'Teardown complete');
-  }).end();
 });
