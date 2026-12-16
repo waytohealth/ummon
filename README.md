@@ -1,15 +1,15 @@
-# ummon [![Build Status](https://secure.travis-ci.org/punkave/ummon.png?branch=master)](http://travis-ci.org/punkave/ummon)
+# @waytohealth/ummon
 
-This package comprises a command line tool as well as a Node.js client library for communicating with the HTTP API of [ummon-server](https://github.com/punkave/ummon-server).
+This package comprises a command line tool as well as a Node.js client library for communicating with the HTTP API of [ummon-server](https://github.com/waytohealth/ummon-server).
 
-[![NPM](https://nodei.co/npm/ummon.png)](https://nodei.co/npm/ummon/)
+[![NPM](https://nodei.co/npm/@waytohealth/ummon.png)](https://www.npmjs.com/package/@waytohealth/ummon)
 
 # The CLI
 
 ## Installation
 
 ```
-npm install -g ummon
+npm install -g @waytohealth/ummon
 ```
 
 ## Usage
