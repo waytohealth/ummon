@@ -279,21 +279,7 @@ module.exports = function(options){
    * @param  {Function} callback callback(err, result)
    */
   client.enableTasks = function(options, callback) {
-    var enableTasksUrl;
-    if (options.collection) {
-      enableTasksUrl = apiUrls.collections+'/'+options.collection + '/enable'
-    } else if (options.task) {
-      enableTasksUrl = apiUrls.tasks+'/' + options.task + '/enable'
-    } else {
-      return callback(new Error('You did not specify a collection or task to enable'));
-    }
-
-    api.put(enableTasksUrl, function(err, req, res, result) {
-      if (res.statusCode === 304) {
-        err = new Error('Collection already disabled')
-      }
-      callback(err, result);
-    });
+    setTasksEnabled('enable', options, callback);
   };
 
 
@@ -302,10 +288,10 @@ module.exports = function(options){
    *
    * ## Examples:
    *
-   *     // Enable a single task
+   *     // Disable a single task
    *     client.disableTasks({ task:'ummon.doAwesome' }, callback)
    *
-   *     // Enable a collection
+   *     // Disable a collection
    *     client.disableTasks({ collection:'ummon' }, callback)
    *
    *
@@ -313,22 +299,34 @@ module.exports = function(options){
    * @param  {Function} callback callback(err, result)
    */
   client.disableTasks = function(options, callback) {
-    var disableTasksUrl;
+    setTasksEnabled('disable', options, callback);
+  };
+
+
+  /**
+   * Shared implementation of enableTasks and disableTasks
+   *
+   * @param  {String}   action   Either 'enable' or 'disable'
+   * @param  {Object}   options  Object describing what to enable/disable
+   * @param  {Function} callback callback(err, result)
+   */
+  function setTasksEnabled(action, options, callback) {
+    var url;
     if (options.collection) {
-      disableTasksUrl = apiUrls.collections+'/'+options.collection + '/disable'
+      url = apiUrls.collections + '/' + options.collection + '/' + action;
     } else if (options.task) {
-      disableTasksUrl = apiUrls.tasks+'/' + options.task + '/disable'
+      url = apiUrls.tasks + '/' + options.task + '/' + action;
     } else {
-      return callback(new Error('You did not specify a collection or task to disable'));
+      return callback(new Error('You did not specify a collection or task to ' + action));
     }
 
-    api.put(disableTasksUrl, function(err, req, res, result) {
+    api.put(url, function(err, req, res, result) {
       if (res.statusCode === 304) {
-        err = new Error('Collection already disabled')
+        err = new Error('Collection already ' + action + 'd');
       }
       callback(err, result);
     });
-  };
+  }
 
 
   /**

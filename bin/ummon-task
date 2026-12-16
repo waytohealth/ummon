@@ -18,7 +18,7 @@ exports.command = {
 };
 
 
-if (require.main === module) {
+exports.run = function(argv) {
 
   // Load the API client
   var client = ummon();
@@ -239,7 +239,7 @@ if (require.main === module) {
       showTasks(taskid, options)
     })
 
-  program = ummoncli.parse(program, process.argv);
+  program = ummoncli.parse(program, argv);
 
   // If no arguments are provided, show every task
   if (program.args.length === 0) {
@@ -312,4 +312,10 @@ if (require.main === module) {
       process.exit();
     });
   }
+};
+
+// Only run when executed directly, not when helmsman loads the metadata
+/* c8 ignore next 3 */
+if (require.main === module) {
+  exports.run(process.argv);
 }

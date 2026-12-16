@@ -15,10 +15,10 @@ var u = require(path.resolve(__dirname, '../cli-utils.js'));
 var d = domain.create();
 d.on('error', function(er) {
   if (er.code === 'ECONNREFUSED'){
-    return util.error("ERROR: Cannot connect to specified ummon server at (".red +cli.url+") Connection Refused".red);
+    return console.error("ERROR: Cannot connect to specified ummon server at (".red +cli.url+") Connection Refused".red);
   }
 
-  util.error('BLERG! An uncaught error!'.red, er.stack);
+  console.error('BLERG! An uncaught error!'.red, er.stack);
   process.exit(1);
 });
 

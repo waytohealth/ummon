@@ -1,10 +1,29 @@
 var { beforeAll, afterAll, expect, test } = require('@jest/globals');
 var http = require('http');
+var spawnSync = require('child_process').spawnSync;
 
 
 var testCollection = 'ummon-client-test';
 var ummon = require('../client')({url: 'http://localhost:8888'});
 var config;
+
+
+// These are integration tests against a live ummon server on localhost:8888.
+// Jest registers tests synchronously, so probe for the server in a child
+// process up front and skip the whole suite if nothing is listening.
+// Set UMMON_REQUIRE_SERVER=1 (e.g. in CI with a server) to never skip.
+function serverIsUp() {
+  var probe = spawnSync(process.execPath, ['-e',
+    "var r = require('http').get({port: 8888, path: '/status', timeout: 2000}," +
+    "  function () { process.exit(0); });" +
+    "r.on('timeout', function () { process.exit(1); });" +
+    "r.on('error', function () { process.exit(1); });"
+  ], {timeout: 5000});
+  return probe.status === 0;
+}
+
+var serverUp = process.env.UMMON_REQUIRE_SERVER === '1' || serverIsUp();
+var testIfServer = serverUp ? test : test.skip;
 
 
 // Clear out the test collection on the server. Rejects on connection
@@ -23,17 +42,18 @@ function deleteTestCollection() {
 }
 
 
-beforeAll(function () {
-  return deleteTestCollection();
-});
+if (serverUp) {
+  beforeAll(function () {
+    return deleteTestCollection();
+  });
+
+  afterAll(function () {
+    return deleteTestCollection();
+  });
+}
 
 
-afterAll(function () {
-  return deleteTestCollection();
-});
-
-
-test('Create a task', function (done) {
+testIfServer('Create a task', function (done) {
   var task = {
     name: 'hello',
     collection: testCollection,
@@ -52,7 +72,7 @@ test('Create a task', function (done) {
 });
 
 
-test('Get a task', function (done) {
+testIfServer('Get a task', function (done) {
   ummon.getTasks({task: testCollection + '.hello'}, function (err, data) {
     try {
       expect(err).toBeFalsy();
@@ -65,7 +85,7 @@ test('Get a task', function (done) {
 });
 
 
-test('Get collection config', function (done) {
+testIfServer('Get collection config', function (done) {
   ummon.getCollectionConfig(testCollection, function (err, data) {
     try {
       expect(err).toBeFalsy();
@@ -80,7 +100,7 @@ test('Get collection config', function (done) {
 });
 
 
-test('Delete the collection', function (done) {
+testIfServer('Delete the collection', function (done) {
   ummon.deleteCollection(testCollection, function (err) {
     try {
       expect(err).toBeFalsy();
@@ -92,7 +112,7 @@ test('Delete the collection', function (done) {
 });
 
 
-test('Set collection config', function (done) {
+testIfServer('Set collection config', function (done) {
   ummon.setCollectionConfig(testCollection, config, function (err, data) {
     try {
       expect(err).toBeFalsy();
@@ -105,7 +125,7 @@ test('Set collection config', function (done) {
 });
 
 
-test('Manually run a task', function (done) {
+testIfServer('Manually run a task', function (done) {
   ummon.run(testCollection + '.hello', function (err) {
     try {
       expect(err).toBeFalsy();
@@ -117,7 +137,7 @@ test('Manually run a task', function (done) {
 });
 
 
-test('Manually run a one-off command', function (done) {
+testIfServer('Manually run a one-off command', function (done) {
   ummon.run('echo hello', function (err) {
     try {
       expect(err).toBeFalsy();
@@ -129,7 +149,7 @@ test('Manually run a one-off command', function (done) {
 });
 
 
-test('Return logs', function (done) {
+testIfServer('Return logs', function (done) {
   // Only grab the logs from a second ago
   var aSecondAgo = new Date(Date.now() - 1000);
   ummon.showLog({from: aSecondAgo.toISOString()}, function (err) {

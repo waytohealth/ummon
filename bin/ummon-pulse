@@ -21,11 +21,11 @@ exports.command = {
 };
 
 
-if (require.main === module) {
+exports.run = function(argv) {
   program
     .option('-v, --verbose', 'Show verbose information');
 
-  program = ummoncli.parse(program, process.argv);
+  program = ummoncli.parse(program, argv);
 
   // Pass the full cli options. Clean things up in there
   var client = ummon(program);
@@ -36,4 +36,10 @@ if (require.main === module) {
       l('Workers: ' + result.workers.length.toString().white + '/' + result.maxWorkers + ' - Queue: ' + result.queue.length.toString().white)
     });
   }, 1000)
+};
+
+// Only run when executed directly, not when helmsman loads the metadata
+/* c8 ignore next 3 */
+if (require.main === module) {
+  exports.run(process.argv);
 }

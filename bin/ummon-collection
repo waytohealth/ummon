@@ -18,7 +18,7 @@ exports.command = {
 };
 
 
-if (require.main === module) {
+exports.run = function(argv) {
 
   // Load the API client
   var client = ummon();
@@ -281,7 +281,7 @@ if (require.main === module) {
       })
     });
 
-  program = ummoncli.parse(program, process.argv);
+  program = ummoncli.parse(program, argv);
 
 
   // If no commands are presented, show a list of collections
@@ -303,4 +303,10 @@ if (require.main === module) {
     })
 
   }
+};
+
+// Only run when executed directly, not when helmsman loads the metadata
+/* c8 ignore next 3 */
+if (require.main === module) {
+  exports.run(process.argv);
 }
