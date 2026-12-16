@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 
 var util = require('util');
+
+// helmsman calls util.isError, which Node 23 removed
+if (typeof util.isError !== 'function') {
+  util.isError = function (e) { return e instanceof Error; };
+}
+
 var domain = require('domain');
 var colors = require('colors');
 var path = require('path');
